@@ -1,7 +1,10 @@
 import React, { useEffect, useContext, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./Expertlogin.css"
 
-function Expertregistration() {
+function Expertlogin() {
+  const navigate = useNavigate();
+  
   const handleChange = (event) =>
     setFormData({ ...formData, [event.target.name]: event.target.value });
 
@@ -26,9 +29,19 @@ function Expertregistration() {
       );
       const data = await response.json();
       console.log(data);
-      alert(data.status)
+      
+      if (data.status === "ok") {
+        // Save expert data to localStorage
+        localStorage.setItem("expert", JSON.stringify(data.data));
+        alert("Login successful!");
+        // Navigate to expert dashboard
+        navigate("/ExpertDashboard");
+      } else {
+        alert(data.error || "Login failed");
+      }
     } catch (error) {
       console.error(error);
+      alert("An error occurred. Please try again.");
     }
   };
 
@@ -78,4 +91,4 @@ function Expertregistration() {
   );
 }
 
-export default Expertregistration;
+export default Expertlogin;

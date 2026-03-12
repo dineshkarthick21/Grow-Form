@@ -3,29 +3,20 @@ const expert_message = require('../models/expert_message')
 
 module.exports.registration = async function (req, res) {
     try {
-        expert.findOne({ Email: req.body.Email }, async function (err, expert_present) {
-            if (err) {
-                console.log(err);
-                return res.json({
-                    error: "Something went wrong",
-                    status: "error"
-                });
-            }
-            if (expert_present) {
-                return res.json({
-                    status: "error",
-                    error: "Expert allready present"
-                });
-            }
-            else {
-                const newdata = await expert.create(req.body);
-                return res.json({
-                    status: "ok",
-                    result: "Congratulation"
-                })
-            }
-
-
+        const expert_present = await expert.findOne({ Email: req.body.Email });
+        
+        if (expert_present) {
+            return res.json({
+                status: "error",
+                error: "Expert already present"
+            });
+        }
+        
+        const newdata = await expert.create(req.body);
+        return res.json({
+            status: "ok",
+            result: "Congratulation",
+            data: newdata
         })
 
     }
@@ -38,27 +29,28 @@ module.exports.registration = async function (req, res) {
     }
 }
 
-module.exports.expertlogin = function (req, res) {
+module.exports.expertlogin = async function (req, res) {
     try {
-
-        expert.findOne({ Email: req.body.Email }, function (err, expert_data) {
-            if (err) {
-                console.log(err);
-                return res.json({
-                    error: "Something went wrong",
-                    status: "error"
-                });
-            }
-            else if (expert_data.Password == req.body.Password) {
-                return res.json(expert_data);
-            }
-            else {
-                return res.json({
-                    error: "Please enter valid password",
-                    status: "error"
-                });
-            }
-        })
+        const expert_data = await expert.findOne({ Email: req.body.Email });
+        
+        if (!expert_data) {
+            return res.json({
+                error: "Expert not found",
+                status: "error"
+            });
+        }
+        
+        if (expert_data.Password === req.body.Password) {
+            return res.json({
+                status: "ok",
+                data: expert_data
+            });
+        } else {
+            return res.json({
+                error: "Please enter valid password",
+                status: "error"
+            });
+        }
 
     }
     catch (err) {
@@ -70,21 +62,13 @@ module.exports.expertlogin = function (req, res) {
     }
 }
 
-module.exports.list_of_experts = function (req, res) {
+module.exports.list_of_experts = async function (req, res) {
     try {
-
-        expert.find({}, "Email Name", function (err, list) {
-            if (err) {
-                console.log(err);
-                return res.json({
-                    error: "Something went wrong",
-                    status: "error"
-                })
-            }
-            else {
-                return res.json(list);
-            }
-        })
+        const list = await expert.find({}, "Email Name");
+        return res.json({
+            status: "ok",
+            data: list
+        });
     }
     catch (err) {
         console.log(err);
@@ -95,20 +79,13 @@ module.exports.list_of_experts = function (req, res) {
     }
 }
 
-module.exports.list_of_farmers = function (req, res) {
+module.exports.list_of_farmers = async function (req, res) {
     try {
-        expert_message.distinct("Farmerid", { expert_email: req.params.Email }, function (err, data) {
-            if (err) {
-                console.log(err);
-                return res.json({
-                    error: "Something went wrong",
-                    status: "error"
-                })
-            }
-            else {
-                return res.json(data);
-            }
-        })
+        const data = await expert_message.distinct("Farmerid", { expert_email: req.params.Email });
+        return res.json({
+            status: "ok",
+            data: data
+        });
     }
     catch (err) {
         console.log(err);

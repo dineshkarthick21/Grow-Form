@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const URI = "Your Database url";
+const URI = "mongodb://localhost:27017/growfarm";
 
 mongoose.connect(URI);
     //   useUnifiedTopology: true,

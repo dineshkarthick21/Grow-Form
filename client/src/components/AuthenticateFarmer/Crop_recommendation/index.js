@@ -49,7 +49,7 @@ setLoading(true);
 setshowntop5(true)
 
   const getCropData = () => {
-     axios.get(`https://1a78-117-254-32-101.in.ngrok.io/Crop_Recommandation/%3Ccity%3E/%3Cint:N%3E/%3Cint:P%3E/%3Cint:K%3E/%3Cstring:Ph%3E/%3Cstring:rain%3E?city=${City}&N=${Nitrogen}&P=${Phosphorus}&K=${Potassium}&Ph=${Ph}&rain=${Rain}` , {withCredentials: true})
+     axios.get(`http://localhost:5000/Crop_Recommandation/${City}/${Nitrogen}/${Phosphorus}/${Potassium}/${Ph}/${Rain}`)
     // .then((response) =>  response.json())
       .then((data) => {
 const Crops = data.data.Top; 
@@ -57,6 +57,12 @@ console.log(data.data.Top[0].Fert)
         setTop5data0(Crops);
         console.warn(Crops)
         setLoading(false);
+      })
+      .catch((error) => {
+        console.error("Error fetching crop recommendation:", error);
+        alert("Failed to get crop recommendations. Please ensure the ML API server is running on port 5000.");
+        setLoading(false);
+        setshowntop5(false);
       }); 
   };
   getCropData();

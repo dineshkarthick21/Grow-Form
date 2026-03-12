@@ -1,144 +1,94 @@
-import React, { Component } from "react";
-// import { sha256} from 'js-sha256'
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./adminlogin.css"
 
-export default class adminlogin extends Component {
-  
-  constructor(props) {
-    super(props);
-    this.state = {
-      GST_No: "24AHSPR9230Q3Z5",
-      Password: "1",
-    };
-    this.handleSubmit = this.handleSubmit.bind(this);
-  }
-  
+function Traderlogin() {
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    GST_No: "",
+    Password: "",
+  });
+  const [errorMessage, setErrorMessage] = useState("");
 
-  handleSubmit(e) {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if(this.state.Password ===""){
-      const Password = this.state.Password;
-      const { GST_No } = this.state.GST_No;
-      console.warn(GST_No,Password );
-      fetch("http://localhost:8000/trader/trader_login", {
-        method: "POST",
-        crossDomain: true,
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
-        body: JSON.stringify({
-          GST_No,
-         Password,
-        }),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data._id) {
-            console.log(data)
-            console.log(Password , "pin1")
-            localStorage.setItem("userTrader", JSON.stringify(data));
-            window.location.href = "./Trader_Accountpage";
-          }
-          else{
-            // alert(data)
-            console.log(data , "else")
-            console.log(Password , "pin2")
-            console.log(data.error ,"hahahaha")
-            const loginerroralert = data.error
-            this.setState({
-              loginerroralert
-            })
-            
-          }
-        });
-    }else{
-      const Password =(this.state.Password);
-      const { GST_No } = this.state;
-      console.warn(GST_No,Password );
-      fetch("http://localhost:8000/trader/trader_login", {
-        method: "POST",
-        crossDomain: true,
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
-        body: JSON.stringify({
-          GST_No,
-         Password,
-        }),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data._id) {
-            console.log(data)
-            console.log(Password , "pin3")
-            localStorage.setItem("userTrader", JSON.stringify(data));
-            window.location.href = "./Trader_Accountpage";
-          }
-          else{
-            // alert(data)
-            console.log(data , "else")
-            console.log(Password , "pin4else")
-            console.log(data.error ,"hahahaha")
-            const loginerroralert = data.error
-            this.setState({
-              loginerroralert
-            })
-            
-          }
-        });
-    }
-   
-  }
-  render() {
-    return (
-      <div className="auth-wrapper_adminLogin">
-      <div className="auth-inner_adminLogin">
-      <form className="form" id="adminlogin_form" onSubmit={this.handleSubmit}>
-      <h2 id="adminlogin_h2">Trader Login</h2>
-     
-         <div className="mb-3">
-         <label>GST Number</label>
-         <input
-           // type="email"
-           className="form-control"
-           id="admin_logindata"
-           placeholder="Enter Your GST number"
-           onChange={(e) => this.setState({ GST_No: e.target.value })}
-         />
-       </div> 
-        
-        <div className="mb-3">
-          <label>Password</label>
-          <input
-            // type="password"
-            className="form-control"
-            id="admin_logindata"
-            placeholder="Enter Password"
-            onChange={(e) => this.setState({Password: e.target.value })}
-          />
-          <p style={{color : "red" , marginTop : "3px"}}>{this.state.loginerroralert}</p> 
-        </div>
-       
-        <div className="d-grid">
-          <button type="submit" className="btn btn-primary" id="admin_singinbtn">
-            Submit
-          </button>
-        </div>
-        {/* <p className="forgot-password text-right">
-          <a id="admin_login_pageflow" href="/sign-up">Farrmer Sign Up</a>
-        </p> */}
-      </form>
+    setErrorMessage("");
 
-      <div id="admin_rightside">
+    try {
+      const response = await fetch("http://localhost:8000/trader/trader_login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+      console.log("Login response:", data);
+
+      if (data.status === "ok") {
+        // Save trader data to localStorage
+        localStorage.setItem("userTrader", JSON.stringify(data.trader));
+        if (data.details) {
+          localStorage.setItem("userTraderAccount", JSON.stringify(data.details));
+        }
+        alert("Login successful!");
+        navigate("/Trader_Accountpage");
+      } else {
+        setErrorMessage(data.error || "Login failed");
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+      setErrorMessage("An error occurred. Please try again.");
+    }
+  };
+
+  return (
+    <div className="auth-wrapper_adminLogin">
+      <div className="auth-inner_adminLogin">
+        <form className="form" id="adminlogin_form" onSubmit={handleSubmit}>
+          <h2 id="adminlogin_h2">Trader Login</h2>
+     
+          <div className="mb-3">
+            <label>GST Number</label>
+            <input
+              type="text"
+              className="form-control"
+              id="admin_logindata"
+              placeholder="Enter Your GST number"
+              value={formData.GST_No}
+              onChange={(e) => setFormData({ ...formData, GST_No: e.target.value })}
+              required
+            />
+          </div> 
+        
+          <div className="mb-3">
+            <label>Password</label>
+            <input
+              type="password"
+              className="form-control"
+              id="admin_logindata"
+              placeholder="Enter Password"
+              value={formData.Password}
+              onChange={(e) => setFormData({ ...formData, Password: e.target.value })}
+              required
+            />
+            {errorMessage && <p style={{color: "red", marginTop: "3px"}}>{errorMessage}</p>}
+          </div>
+       
+          <div className="d-grid">
+            <button type="submit" className="btn btn-primary" id="admin_singinbtn">
+              Submit
+            </button>
+          </div>
+        </form>
+
+        <div id="admin_rightside">
           <img id="admin_rightimg" src="./imgs/logopng.png" alt="loginimg"></img>
         </div>
-
       </div>
-      </div>
-    );
-  }
+    </div>
+  );
 }
+
+export default Traderlogin;

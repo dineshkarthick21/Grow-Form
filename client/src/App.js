@@ -30,6 +30,7 @@ import AdminAppliedSchemes from "./components/Admin/AdminAppliedSchemes"
 import AddSchemes from "./components/Admin/AddSchemes";
 import { AppContext , socket } from "./components/AuthenticateFarmer/Farmer_account/appContext";
 import ExpertTalk from "./components/AuthenticateFarmer/Expert_Talk/ExpertTalk";
+import ExpertDashboard from "./components/Expert/ExpertDashboard/ExpertDashboard";
 import Farmer_homepage from "./components/AuthenticateFarmer/Farmer_Homepage/Farmer_homepage";
 import Yield_analysis from "./components/Admin/Yieldanalysis/Yield_analysis";
 import Irrigationanalysis from "./components/Admin/Irrigationanalysis/Irrigationanalysis";
@@ -74,6 +75,7 @@ function App() {
               <Route exact path="/Notification" element={<Notification/>}/>
               <Route exact path="/Expertlogin" element={<Expertlogin/>}/>
               <Route exact path="/Expertregistration" element={<Expertregistration/>}/>
+              <Route exact path="/ExpertDashboard" element={<ExpertDashboard/>}/>
               <Route exact path="/Traderlogin" element={<Traderlogin/>}/>
               <Route exact path="/ExpertTalk" element={<ExpertTalk/>}/>
               <Route exact path="/Yield_analysis" element={<Yield_analysis/>}/>
